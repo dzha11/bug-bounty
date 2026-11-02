@@ -16,6 +16,7 @@ Wallet integration, appeals committee, private programs, SIEM export, file attac
 
 ## Stack
 
+
 | Part | Technology |
 |---|---|
 | Backend | NestJS 12, TypeScript, `pg`, `zod` |
