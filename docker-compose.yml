@@ -1,0 +1,62 @@
+x-db-url: &db-url postgresql://cyberhunt:cyberhunt_dev@db:5432/cyberhunt
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: cyberhunt
+      POSTGRES_PASSWORD: cyberhunt_dev
+      POSTGRES_DB: cyberhunt
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./docker/init-test-db.sql:/docker-entrypoint-initdb.d/10-test-db.sql:ro
+    ports:
+      - "5433:5432"   # host 5433 so it does not clash with a local PostgreSQL (for pgAdmin / IDE)
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cyberhunt -d cyberhunt"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  backend:
+    build: ./backend
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: *db-url
+      PORT: 3001
+      CORS_ORIGIN: http://localhost:3000
+      FIELD_ENC_KEY: ${FIELD_ENC_KEY:-ELVhxy9YFPEng9tOsOUHcuA8d4nCD34rvQGTYE+g3BE=}
+      HMAC_KEY: ${HMAC_KEY:-lU61/wZzGNUx7PZFiwAm9gXm/rUaVawYoI9bi3Vj2a8=}
+      JWT_SECRET: ${JWT_SECRET:-qaNZeauYgIguXMAbxSKYvqqTSHso874OlGFyIA67QX0=}
+      SEED_ON_START: "true"   # seeds demo accounts only when the database is empty
+    ports:
+      - "3001:3001"
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost:3001
+    depends_on:
+      - backend
+    ports:
+      - "3000:3000"
+    restart: unless-stopped
+
+  tests:
+    profiles: ["test"]
+    build:
+      context: ./backend
+      target: build
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      TEST_DATABASE_URL: postgresql://cyberhunt:cyberhunt_dev@db:5432/cyberhunt_test
+    command: sh -c "npm test && npm run test:e2e"
+
+volumes:
+  pgdata:
