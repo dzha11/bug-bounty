@@ -30,6 +30,10 @@ describe('NFR-05 abuse protection', () => {
     expect(res.headers['x-frame-options']).toBe('SAMEORIGIN');
     expect(res.headers['content-security-policy']).toBeDefined();
     expect(res.headers['x-powered-by']).toBeUndefined();
+    // plain-http local stack: no forced HTTPS upgrade (Safari would break Swagger UI)
+    expect(res.headers['content-security-policy']).not.toContain(
+      'upgrade-insecure-requests',
+    );
   });
 
   it('rejects malformed input with 400', async () => {
