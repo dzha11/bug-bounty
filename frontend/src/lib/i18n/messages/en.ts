@@ -1,0 +1,175 @@
+/** English texts. ru.ts and kk.ts must have the same keys (the type checks it). */
+export const en = {
+  common: {
+    appName: "CyberHunt KZ",
+    language: "Language",
+    signIn: "Sign in",
+    signOut: "Sign out",
+    register: "Register",
+    myAccount: "My account",
+    loading: "Loading…",
+    continue: "Continue",
+    back: "Back",
+    email: "E-mail",
+    password: "Password",
+    confirmPassword: "Repeat the password",
+    show: "Show",
+    hide: "Hide",
+    networkError:
+      "Can't reach the server. Check that the backend is running and try again.",
+    unknownError: "Something went wrong. Please try again.",
+    tooManyRequests: "Too many attempts. Wait a minute and try again.",
+  },
+  home: {
+    tagline:
+      "A state bug bounty platform where registered researchers legally test approved government systems, report vulnerabilities confidentially, and receive a fair, guaranteed reward.",
+    howItWorks: "How it works",
+    steps: [
+      "Register and verify your identity",
+      "Pick an approved government system from the catalog",
+      "Accept the Safe Harbor rules for that program",
+      "Submit a private, encrypted vulnerability report",
+      "An operator checks it and the system calculates the reward",
+      "Get paid, then the agency fixes it and the operator retests",
+    ],
+    wip: "Work in progress. Diploma project.",
+    getStarted: "Create a researcher account",
+  },
+  validation: {
+    required: "Fill in this field.",
+    fullName: "Enter your full name (at least 2 characters).",
+    iin: "IIN must have 12 digits and a valid check digit.",
+    phone: "Enter a Kazakhstan mobile number, e.g. +7 701 123 45 67.",
+    email: "Enter a valid e-mail address.",
+    passwordShort: "Password must have at least 12 characters.",
+    passwordLong: "Password must have at most 128 characters.",
+    passwordEmail: "Password must not contain your e-mail name.",
+    passwordBreached:
+      "This password appears in a list of breached passwords. Choose another one.",
+    passwordMismatch: "The passwords don't match.",
+    totp: "Enter the 6-digit code from your authenticator app.",
+    recoveryCode: "Enter one of your recovery codes.",
+  },
+  register: {
+    title: "Create a researcher account",
+    subtitle:
+      "Researchers test approved government systems and report vulnerabilities. Staff accounts are created by invitation.",
+    fullName: "Full name",
+    fullNamePlaceholder: "Aru Researcher",
+    iin: "IIN",
+    iinHint: "Individual Identification Number, 12 digits.",
+    phone: "Mobile phone",
+    phoneHint: "Kazakhstan number, +7 7XX XXX XX XX.",
+    passwordHint:
+      "At least 12 characters. A long phrase is easiest to remember. Known breached passwords are refused.",
+    submit: "Create account",
+    exists: "An account with this e-mail or IIN already exists.",
+    haveAccount: "Already have an account?",
+    doneTitle: "Check your e-mail",
+    doneText:
+      "We sent a confirmation link to {email}. Open it to activate the account, then sign in.",
+    devHint:
+      "Local development: the e-mail is written to the backend log. Copy the link from there.",
+    resend: "Send the link again",
+    resent: "If the account is not confirmed yet, we sent a new link.",
+  },
+  verifyEmail: {
+    title: "Confirm your e-mail",
+    text: "Press the button to confirm your e-mail address.",
+    submit: "Confirm e-mail",
+    successTitle: "E-mail confirmed",
+    successText: "Your account is active. Sign in to set up two-factor authentication.",
+    missingToken:
+      "This link has no token. Open the link from the e-mail again, or ask for a new one.",
+    invalid: "This link is invalid or has expired. Ask for a new one below.",
+    resendTitle: "Need a new link?",
+    resendSubmit: "Send a new link",
+    resent: "If the account exists and is not confirmed yet, we sent a new link.",
+  },
+  acceptInvite: {
+    title: "Set your password",
+    text: "You were invited as a staff member. Choose a password for your account.",
+    submit: "Set password",
+    successTitle: "Password set",
+    successText: "Sign in now. On the first sign-in you will set up two-factor authentication.",
+    missingToken: "This link has no token. Open the link from the invitation e-mail again.",
+    invalid: "This invitation link is invalid or has expired. Ask the administrator for a new one.",
+  },
+  login: {
+    title: "Sign in",
+    noAccount: "No account yet?",
+    submit: "Continue",
+    invalidCredentials: "Invalid e-mail or password.",
+    pendingVerification: "Confirm your e-mail address first. We sent you a link.",
+    resendLink: "Send the confirmation link again",
+    blocked: "This account is blocked. Contact the platform operator.",
+    locked: "Too many failed attempts. The account is locked for 15 minutes.",
+    expired: "Your sign-in has expired. Enter your password again.",
+    totpTitle: "Two-factor authentication",
+    totpText: "Enter the 6-digit code from your authenticator app.",
+    code: "Code",
+    verify: "Sign in",
+    useRecovery: "Use a recovery code instead",
+    useTotp: "Use the authenticator app instead",
+    recoveryTitle: "Use a recovery code",
+    recoveryText:
+      "Enter one of the recovery codes you saved when you set up 2FA. Each code works only once.",
+    recoveryCode: "Recovery code",
+    invalidCode: "Invalid or expired code.",
+    startOver: "Start over",
+  },
+  setup2fa: {
+    title: "Set up two-factor authentication",
+    intro:
+      "Every sign-in needs a code from an authenticator app. Do this once now.",
+    step1: "Install an authenticator app, for example Google Authenticator, Microsoft Authenticator, 1Password or Apple Passwords.",
+    step2: "Scan this QR code with the app.",
+    cantScan: "Can't scan? Enter this key in the app:",
+    copy: "Copy",
+    copied: "Copied",
+    step3: "Enter the 6-digit code that the app shows.",
+    activate: "Turn on 2FA",
+    qrAlt: "QR code for the authenticator app",
+    loadingQr: "Creating your key…",
+  },
+  recovery: {
+    title: "Save your recovery codes",
+    text:
+      "If you lose your phone, each of these codes lets you sign in once. They are shown only now. Keep them somewhere safe, such as a password manager.",
+    copyAll: "Copy all",
+    download: "Download .txt",
+    fileHeader: "CyberHunt KZ recovery codes. Each code works once.",
+    confirm: "I saved my recovery codes",
+    finish: "Go to my account",
+  },
+  me: {
+    title: "My account",
+    fullName: "Full name",
+    email: "E-mail",
+    phone: "Phone",
+    iin: "IIN",
+    roles: "Roles",
+    permissions: "Permissions",
+    twoFactor: "Two-factor authentication",
+    on: "On",
+    off: "Off",
+    memberSince: "Member since",
+    signInNeeded: "Sign in to see your account.",
+  },
+  roles: {
+    researcher: "Researcher",
+    operator: "Operator",
+    agency: "Government agency",
+    payment_committee: "Payment committee",
+    appeal_committee: "Appeal committee",
+    admin: "Administrator",
+  },
+};
+
+type Widen<T> = T extends string
+  ? string
+  : T extends readonly string[]
+    ? string[]
+    : { [K in keyof T]: Widen<T[K]> };
+
+export type Messages = Widen<typeof en>;
