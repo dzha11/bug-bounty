@@ -3,6 +3,7 @@ import type { NestExpressApplication } from '@nestjs/platform-express';
 import cookieParser from 'cookie-parser';
 import helmet from 'helmet';
 import { env } from './config/env.js';
+import { setupOpenApi } from './openapi.js';
 
 /** Shared by main.ts and the e2e tests, so tests run the same HTTP setup as production. */
 export function configureApp(app: INestApplication): void {
@@ -20,4 +21,5 @@ export function configureApp(app: INestApplication): void {
     .getInstance();
   express.disable('x-powered-by');
   app.enableShutdownHooks();
+  setupOpenApi(app);
 }
