@@ -69,7 +69,7 @@ export const en = {
     doneText:
       "We sent a confirmation link to {email}. Open it to activate the account, then sign in.",
     devHint:
-      "Local development: the e-mail is written to the backend log. Copy the link from there.",
+      "Local development: open the Mailpit inbox at http://localhost:8025 to find the e-mail.",
     resend: "Send the link again",
     resent: "If the account is not confirmed yet, we sent a new link.",
   },

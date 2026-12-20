@@ -52,6 +52,8 @@ roles. Staff accounts are created by invitation, so the administrator never know
 - One database read per request for the user and roles (indexed primary key lookup).
 - The e2e test `access-matrix.e2e-spec.ts` lists every endpoint with its allowed roles. A new
   endpoint must be added there, otherwise CI fails (NFR-01 AC1).
+- E-mail goes through a `Mailer` port: console, SMTP (Mailpit in development) or in-memory in
+  tests, chosen by `MAIL_TRANSPORT`.
 - Security events are logged as JSON lines for now. T18 replaces `SecurityEvents` with the
   hash-chained audit log without changing callers.
 - Not done yet: password reset, operator blocking of researchers with reasons in the UI (T38),

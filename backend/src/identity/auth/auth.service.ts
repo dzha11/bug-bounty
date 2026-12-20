@@ -16,6 +16,7 @@ import type { AuthUser } from '../authorization/decorators.js';
 import { maskIin } from '../domain/iin.js';
 import { permissionsFor } from '../domain/permissions.js';
 import { MAILER, type Mailer } from '../mail/mailer.js';
+import { verificationEmail } from '../mail/templates.js';
 import { PasswordHasher } from '../passwords/password-hasher.js';
 import { PasswordPolicyService } from '../passwords/password-policy.service.js';
 import {
@@ -458,10 +459,12 @@ export class AuthService {
 
   private async sendVerificationEmail(user: UserWithRoles): Promise<void> {
     const token = await this.userTokens.issue(user.id, 'email_verification');
-    await this.mailer.send({
-      to: user.email,
-      subject: 'Confirm your CyberHunt KZ account',
-      text: `Open this link to confirm your e-mail address (valid for 24 hours):\n${this.config.APP_URL}/verify-email?token=${token}`,
-    });
+    await this.mailer.send(
+      verificationEmail({
+        to: user.email,
+        fullName: user.fullName,
+        link: `${this.config.APP_URL}/verify-email?token=${token}`,
+      }),
+    );
   }
 }

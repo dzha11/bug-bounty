@@ -57,6 +57,23 @@ const envSchema = z.object({
   AUTH_RATE_LIMIT_PER_MINUTE: z.coerce.number().int().positive().default(10),
   /** Requests per minute per IP on all other endpoints. */
   RATE_LIMIT_PER_MINUTE: z.coerce.number().int().positive().default(300),
+
+  /**
+   * console = write e-mails to the log (tests, CI); smtp = send them through SMTP_HOST.
+   * Docker Compose uses smtp with Mailpit, a local inbox at http://localhost:8025.
+   */
+  MAIL_TRANSPORT: z.enum(['console', 'smtp']).default('console'),
+  /** Sender shown in the inbox. A real domain needs SPF and DKIM records for it. */
+  MAIL_FROM: z.string().min(3).default('CyberHunt KZ <noreply@cyberhunt.test>'),
+  SMTP_HOST: z.string().default('localhost'),
+  SMTP_PORT: z.coerce.number().int().positive().default(1025),
+  /** true = TLS from the start (port 465). false = plain, upgraded with STARTTLS when offered. */
+  SMTP_SECURE: z
+    .enum(['true', 'false'])
+    .transform((v) => v === 'true')
+    .default(false),
+  SMTP_USER: z.string().optional(),
+  SMTP_PASSWORD: z.string().optional(),
 });
 
 export type Env = Omit<

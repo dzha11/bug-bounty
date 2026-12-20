@@ -1,4 +1,4 @@
-# Local development stack: PostgreSQL + backend API + frontend.
+# Local development stack: PostgreSQL + backend API + frontend + Mailpit (local e-mail inbox).
 # Values come from the .env file next to this file (copy .env.example to .env first).
 
 services:
@@ -19,11 +19,21 @@ services:
       timeout: 3s
       retries: 20
 
+  # Catches every e-mail the backend sends. Inbox: http://localhost:8025
+  mailpit:
+    image: axllent/mailpit:v1.35
+    ports:
+      - "8025:8025" # web inbox
+      - "1025:1025" # SMTP, for the backend when it runs outside Docker
+    restart: unless-stopped
+
   backend:
     build: ./backend
     depends_on:
       db:
         condition: service_healthy
+      mailpit:
+        condition: service_started
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER:-cyberhunt}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-cyberhunt}
       PORT: 3001
@@ -32,6 +42,14 @@ services:
       JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
       DATA_ENCRYPTION_KEY: ${DATA_ENCRYPTION_KEY:?set DATA_ENCRYPTION_KEY in .env}
       PASSWORD_BREACH_CHECK: ${PASSWORD_BREACH_CHECK:-local}
+      # E-mail goes to Mailpit by default. To send to real inboxes, set the SMTP_* values in .env.
+      MAIL_TRANSPORT: smtp
+      MAIL_FROM: ${MAIL_FROM:-CyberHunt KZ <noreply@cyberhunt.test>}
+      SMTP_HOST: ${SMTP_HOST:-mailpit}
+      SMTP_PORT: ${SMTP_PORT:-1025}
+      SMTP_SECURE: ${SMTP_SECURE:-false}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
       # The local stack runs on plain http://localhost. Use HTTPS and remove this in production.
       COOKIE_SECURE: "false"
       SWAGGER_ENABLED: "true"
