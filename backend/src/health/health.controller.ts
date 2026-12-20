@@ -1,4 +1,6 @@
 import { Controller, Get } from '@nestjs/common';
+import { SkipThrottle } from '@nestjs/throttler';
+import { Public } from '../identity/authorization/decorators.js';
 
 export interface HealthStatus {
     status: 'ok';
@@ -6,6 +8,8 @@ export interface HealthStatus {
 }
 
 /** Simple liveness check: GET /api/health */
+@Public()
+@SkipThrottle()
 @Controller('health')
 export class HealthController {
     @Get()

@@ -1,30 +1,17 @@
-import { Test, TestingModule } from '@nestjs/testing';
-import { INestApplication } from '@nestjs/common';
-import request from 'supertest';
-import type { App } from 'supertest/types.js';
-import { AppModule } from './../src/app.module.js';
+import { createTestApp, type TestApp } from './helpers.js';
 
 describe('Health (e2e)', () => {
-    let app: INestApplication<App>;
+  let t: TestApp;
 
-    beforeEach(async () => {
-        const moduleFixture: TestingModule = await Test.createTestingModule({
-            imports: [AppModule],
-        }).compile();
+  beforeAll(async () => {
+    t = await createTestApp();
+  });
 
-        app = moduleFixture.createNestApplication();
-        app.setGlobalPrefix('api');
-        await app.init();
-    });
+  afterAll(async () => {
+    await t.close();
+  });
 
-    it('GET /api/health', () => {
-        return request(app.getHttpServer())
-            .get('/api/health')
-            .expect(200)
-            .expect({ status: 'ok', service: 'cyberhunt-backend' });
-    });
-
-    afterEach(async () => {
-        await app.close();
-    });
+  it('GET /api/health is public', () => {
+    return t.http().get('/api/health').expect(200).expect({ status: 'ok', service: 'cyberhunt-backend' });
+  });
 });

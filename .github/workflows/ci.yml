@@ -16,6 +16,23 @@ jobs:
     defaults:
       run:
         working-directory: backend
+    # The e2e tests need a real PostgreSQL (they reset and migrate the _test database).
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: cyberhunt
+          POSTGRES_PASSWORD: cyberhunt-pass
+          POSTGRES_DB: cyberhunt_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U cyberhunt -d cyberhunt_test"
+          --health-interval 3s
+          --health-timeout 3s
+          --health-retries 20
+    env:
+      DATABASE_URL: postgresql://cyberhunt:cyberhunt-pass@localhost:5432/cyberhunt_test
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
