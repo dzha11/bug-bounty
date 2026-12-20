@@ -34,6 +34,7 @@ services:
       PASSWORD_BREACH_CHECK: ${PASSWORD_BREACH_CHECK:-local}
       # The local stack runs on plain http://localhost. Use HTTPS and remove this in production.
       COOKIE_SECURE: "false"
+      SWAGGER_ENABLED: "true"
     ports:
       - "3001:3001"
     restart: unless-stopped
