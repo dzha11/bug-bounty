@@ -90,6 +90,7 @@ docker/      database init scripts
 ```bash
 cp .env.example .env
 docker compose up -d --build --wait
+docker compose exec backend node dist/scripts/create-admin.js admin@cyberhunt.test "Admin Name"
 ```
 
 Web app: http://localhost:3000. API: http://localhost:3001/api/health. Stop with `docker compose down`.
@@ -99,8 +100,10 @@ Web app: http://localhost:3000. API: http://localhost:3001/api/health. Stop with
 Prerequisites: Node.js 22.
 
 ```bash
+docker compose up -d db   # PostgreSQL on localhost:5433
 cd backend
 npm install
+npm run db:migrate
 npm run start:dev
 ```
 
@@ -131,4 +134,5 @@ CI runs all checks on every push and pull request.
 
 ## Status
 
-Project skeleton, Docker and CI are done. Features are added module by module (design first, then code).
+Project skeleton, Docker and CI are done. Identity and access (T14) is done: registration, e-mail
+confirmation, password + TOTP login, lockout, refresh tokens, roles and permissions. Features are added module by module (design first, then code).
