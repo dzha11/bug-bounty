@@ -1,8 +1,19 @@
 import {
+  applyDecorators,
   createParamDecorator,
   ExecutionContext,
   SetMetadata,
 } from '@nestjs/common';
+import {
+  ApiBearerAuth,
+  ApiExtension,
+  ApiForbiddenResponse,
+  ApiUnauthorizedResponse,
+} from '@nestjs/swagger';
+import {
+  BEARER_AUTH,
+  PERMISSIONS_EXTENSION,
+} from '../../common/openapi/zod-openapi.js';
 import type { Permission } from '../domain/permissions.js';
 import type { Role } from '../domain/roles.js';
 
@@ -19,7 +30,17 @@ export const Public = () => SetMetadata(IS_PUBLIC_KEY, true);
  */
 export const RequirePermissions = (
   ...permissions: [Permission, ...Permission[]]
-) => SetMetadata(PERMISSIONS_KEY, permissions);
+) =>
+  applyDecorators(
+    SetMetadata(PERMISSIONS_KEY, permissions),
+    // OpenAPI: show the lock and the permissions in Swagger UI.
+    ApiBearerAuth(BEARER_AUTH),
+    ApiExtension(PERMISSIONS_EXTENSION, permissions),
+    ApiUnauthorizedResponse({ description: 'No valid access token' }),
+    ApiForbiddenResponse({
+      description: 'The user lacks a required permission',
+    }),
+  );
 
 /** The authenticated user, attached to the request by the AccessGuard. */
 export interface AuthUser {

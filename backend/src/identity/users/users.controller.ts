@@ -10,6 +10,8 @@ import {
   Put,
   Query,
 } from '@nestjs/common';
+import { ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiZodBody, ApiZodQuery } from '../../common/openapi/zod-openapi.js';
 import { ZodValidationPipe } from '../../common/validation/zod-validation.pipe.js';
 import {
   blockUserSchema,
@@ -28,10 +30,13 @@ import {
 } from '../authorization/decorators.js';
 import { UsersService } from './users.service.js';
 
+@ApiTags('users')
 @Controller('users')
 export class UsersController {
   constructor(private readonly users: UsersService) {}
 
+  @ApiOperation({ summary: 'List users (admin)' })
+  @ApiZodQuery(listUsersQuerySchema)
   @RequirePermissions('users:read')
   @Get()
   list(
@@ -40,12 +45,15 @@ export class UsersController {
     return this.users.list(query);
   }
 
+  @ApiOperation({ summary: 'Get one user (admin)' })
   @RequirePermissions('users:read')
   @Get(':id')
   get(@Param('id', new ParseUUIDPipe()) id: string) {
     return this.users.get(id);
   }
 
+  @ApiOperation({ summary: 'Invite a staff member (admin)' })
+  @ApiZodBody(createStaffUserSchema)
   @RequirePermissions('users:create')
   @Post()
   @HttpCode(HttpStatus.CREATED)
@@ -56,6 +64,8 @@ export class UsersController {
     return this.users.createStaff(actor, dto);
   }
 
+  @ApiOperation({ summary: 'Replace the roles of a user (admin)' })
+  @ApiZodBody(setRolesSchema)
   @RequirePermissions('users:roles:assign')
   @Put(':id/roles')
   setRoles(
@@ -66,6 +76,8 @@ export class UsersController {
     return this.users.setRoles(actor, id, dto.roles);
   }
 
+  @ApiOperation({ summary: 'Block a user with a reason (admin)' })
+  @ApiZodBody(blockUserSchema)
   @RequirePermissions('users:block')
   @Post(':id/block')
   @HttpCode(HttpStatus.OK)
@@ -77,6 +89,7 @@ export class UsersController {
     return this.users.block(actor, id, dto);
   }
 
+  @ApiOperation({ summary: 'Unblock a user (admin)' })
   @RequirePermissions('users:block')
   @Post(':id/unblock')
   @HttpCode(HttpStatus.OK)

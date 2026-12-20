@@ -12,6 +12,11 @@ npm run lint
 
 Health check: `GET http://localhost:3001/api/health`
 
+API docs (Swagger UI): http://localhost:3001/api/docs, OpenAPI JSON: http://localhost:3001/api/docs-json.
+Generated from the controllers and the zod validation schemas. On by default, off when
+`NODE_ENV=production` unless `SWAGGER_ENABLED=true`. To call a protected endpoint, sign in
+through `/auth/login` and `/auth/login/2fa`, press **Authorize** and paste the `accessToken`.
+
 ## Configuration
 
 Settings come from environment variables and are validated at startup (`src/config/env.ts`).
@@ -24,7 +29,7 @@ For local development, copy `../.env.example` to `../.env`. Required:
 | `DATA_ENCRYPTION_KEY` | 32 bytes, base64, encrypts TOTP secrets (`openssl rand -base64 32`) |
 
 Optional: `APP_URL`, `CORS_ORIGIN`, `PASSWORD_BREACH_CHECK` (`local` or `hibp`),
-`COOKIE_SECURE`, `AUTH_RATE_LIMIT_PER_MINUTE`, `RATE_LIMIT_PER_MINUTE`, token lifetimes.
+`COOKIE_SECURE`, `SWAGGER_ENABLED`, `AUTH_RATE_LIMIT_PER_MINUTE`, `RATE_LIMIT_PER_MINUTE`, token lifetimes.
 
 ## Database
 
