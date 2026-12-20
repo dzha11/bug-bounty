@@ -8,10 +8,17 @@ const email = z
   .trim()
   .max(254)
   .pipe(z.email('Enter a valid e-mail address.'))
-  .transform((v) => v.toLowerCase());
+  .transform((v) => v.toLowerCase())
+  .meta({ example: 'researcher@cyberhunt.test' });
 
 /** Length and breach checks run in the service, so the error messages are specific. */
-const password = z.string().max(PASSWORD_MAX_LENGTH * 4);
+const password = z
+  .string()
+  .max(PASSWORD_MAX_LENGTH * 4)
+  .meta({
+    description: 'At least 12 characters, not a known breached password.',
+    example: 'Steppe-Eagle-Over-Turkestan-42',
+  });
 
 /** Kazakhstan mobile number, normalised to E.164: +7 7XX XXX XX XX, or 8 7XX ... */
 const phone = z
@@ -27,19 +34,33 @@ const phone = z
         /^\+77\d{9}$/,
         'Enter a Kazakhstan mobile number, e.g. +7 701 123 45 67.',
       ),
-  );
+  )
+  .meta({ example: '+7 701 123 45 67' });
 
 const token = z.string().min(20).max(200);
 const totpCode = z
   .string()
-  .regex(/^\d{6}$/, 'Enter the 6-digit code from your authenticator app.');
+  .regex(/^\d{6}$/, 'Enter the 6-digit code from your authenticator app.')
+  .meta({
+    description: '6-digit code from the authenticator app',
+    example: '123456',
+  });
 
 export const registerSchema = z.object({
-  fullName: z.string().trim().min(2).max(200),
+  fullName: z
+    .string()
+    .trim()
+    .min(2)
+    .max(200)
+    .meta({ example: 'Aru Researcher' }),
   iin: z
     .string()
     .trim()
-    .refine(isValidIin, 'IIN must have 12 digits and a valid check digit.'),
+    .refine(isValidIin, 'IIN must have 12 digits and a valid check digit.')
+    .meta({
+      description: 'Individual Identification Number, 12 digits',
+      example: '990101300122',
+    }),
   phone,
   email,
   password,
@@ -51,7 +72,8 @@ export const loginSchema = z.object({
   password: z
     .string()
     .min(1)
-    .max(PASSWORD_MAX_LENGTH * 4),
+    .max(PASSWORD_MAX_LENGTH * 4)
+    .meta({ example: 'Steppe-Eagle-Over-Turkestan-42' }),
 });
 export type LoginDto = z.infer<typeof loginSchema>;
 

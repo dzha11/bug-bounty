@@ -93,7 +93,7 @@ docker compose up -d --build --wait
 docker compose exec backend node dist/scripts/create-admin.js admin@cyberhunt.test "Admin Name"
 ```
 
-Web app: http://localhost:3000. API: http://localhost:3001/api/health. Stop with `docker compose down`.
+Web app: http://localhost:3000. API: http://localhost:3001/api/health. API docs: http://localhost:3001/api/docs. Stop with `docker compose down`.
 
 ### Without Docker
 

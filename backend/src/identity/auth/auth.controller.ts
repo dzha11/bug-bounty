@@ -10,6 +10,8 @@ import {
   Res,
 } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
+import { ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiZodBody } from '../../common/openapi/zod-openapi.js';
 import type { CookieOptions, Request, Response } from 'express';
 import { ZodValidationPipe } from '../../common/validation/zod-validation.pipe.js';
 import { env, ENV, type Env } from '../../config/env.js';
@@ -49,6 +51,7 @@ export const REFRESH_COOKIE = 'ch_refresh';
 @Throttle({
   default: { limit: () => env().AUTH_RATE_LIMIT_PER_MINUTE, ttl: 60_000 },
 })
+@ApiTags('auth')
 @Controller('auth')
 export class AuthController {
   constructor(
@@ -56,6 +59,8 @@ export class AuthController {
     @Inject(ENV) private readonly config: Env,
   ) {}
 
+  @ApiOperation({ summary: 'Register a researcher (FR-01)' })
+  @ApiZodBody(registerSchema)
   @Public()
   @Post('register')
   @HttpCode(HttpStatus.CREATED)
@@ -69,6 +74,10 @@ export class AuthController {
     };
   }
 
+  @ApiOperation({
+    summary: 'Confirm the e-mail address with the token from the link',
+  })
+  @ApiZodBody(tokenSchema)
   @Public()
   @Post('verify-email')
   @HttpCode(HttpStatus.OK)
@@ -79,6 +88,8 @@ export class AuthController {
     return { message: 'E-mail confirmed. You can sign in now.' };
   }
 
+  @ApiOperation({ summary: 'Send a new confirmation link' })
+  @ApiZodBody(emailOnlySchema)
   @Public()
   @Post('resend-verification')
   @HttpCode(HttpStatus.ACCEPTED)
@@ -92,6 +103,8 @@ export class AuthController {
     };
   }
 
+  @ApiOperation({ summary: 'Invited staff member sets a password' })
+  @ApiZodBody(acceptInviteSchema)
   @Public()
   @Post('accept-invite')
   @HttpCode(HttpStatus.OK)
@@ -102,6 +115,10 @@ export class AuthController {
     return { message: 'Password set. You can sign in now.' };
   }
 
+  @ApiOperation({
+    summary: 'Login step 1: e-mail and password, returns an mfaToken',
+  })
+  @ApiZodBody(loginSchema)
   @Public()
   @Post('login')
   @HttpCode(HttpStatus.OK)
@@ -112,6 +129,11 @@ export class AuthController {
     return this.auth.login(dto, clientInfo(req));
   }
 
+  @ApiOperation({
+    summary:
+      'First login: get the QR code and secret for the authenticator app',
+  })
+  @ApiZodBody(mfaTokenSchema)
   @Public()
   @Post('2fa/setup')
   @HttpCode(HttpStatus.OK)
@@ -121,6 +143,11 @@ export class AuthController {
     return this.auth.setupTotp(dto.mfaToken);
   }
 
+  @ApiOperation({
+    summary:
+      'First login: confirm 2FA with a code, returns a session and recovery codes',
+  })
+  @ApiZodBody(activateTotpSchema)
   @Public()
   @Post('2fa/activate')
   @HttpCode(HttpStatus.OK)
@@ -136,6 +163,10 @@ export class AuthController {
     return { ...this.sendSession(res, session), recoveryCodes };
   }
 
+  @ApiOperation({
+    summary: 'Login step 2: TOTP code or recovery code, returns a session',
+  })
+  @ApiZodBody(verifySecondFactorSchema)
   @Public()
   @Post('login/2fa')
   @HttpCode(HttpStatus.OK)
@@ -151,6 +182,9 @@ export class AuthController {
     );
   }
 
+  @ApiOperation({
+    summary: 'New access token from the refresh cookie (rotates the cookie)',
+  })
   @Public()
   @Post('refresh')
   @HttpCode(HttpStatus.OK)
@@ -169,6 +203,7 @@ export class AuthController {
     }
   }
 
+  @ApiOperation({ summary: 'Sign out: revokes the refresh token' })
   @Public()
   @Post('logout')
   @HttpCode(HttpStatus.NO_CONTENT)
@@ -180,6 +215,7 @@ export class AuthController {
     res.clearCookie(REFRESH_COOKIE, this.cookieOptions());
   }
 
+  @ApiOperation({ summary: 'Current user, roles and permissions' })
   @RequirePermissions('profile:read:own')
   @Get('me')
   me(@CurrentUser() user: AuthUser) {

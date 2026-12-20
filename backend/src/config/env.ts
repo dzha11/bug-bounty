@@ -44,6 +44,12 @@ const envSchema = z.object({
       'DATA_ENCRYPTION_KEY must be 32 bytes, base64',
     ),
 
+  /** Swagger UI at /api/docs. Defaults to on, except in production. */
+  SWAGGER_ENABLED: z
+    .enum(['true', 'false'])
+    .transform((v) => v === 'true')
+    .optional(),
+
   /** local = offline list of common passwords; hibp = Have I Been Pwned range API with local fallback. */
   PASSWORD_BREACH_CHECK: z.enum(['local', 'hibp']).default('local'),
 
@@ -53,8 +59,12 @@ const envSchema = z.object({
   RATE_LIMIT_PER_MINUTE: z.coerce.number().int().positive().default(300),
 });
 
-export type Env = Omit<z.infer<typeof envSchema>, 'COOKIE_SECURE'> & {
+export type Env = Omit<
+  z.infer<typeof envSchema>,
+  'COOKIE_SECURE' | 'SWAGGER_ENABLED'
+> & {
   COOKIE_SECURE: boolean;
+  SWAGGER_ENABLED: boolean;
 };
 
 let cached: Env | undefined;
@@ -71,6 +81,8 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
     ...parsed.data,
     COOKIE_SECURE:
       parsed.data.COOKIE_SECURE ?? parsed.data.NODE_ENV === 'production',
+    SWAGGER_ENABLED:
+      parsed.data.SWAGGER_ENABLED ?? parsed.data.NODE_ENV !== 'production',
   };
 }
 
