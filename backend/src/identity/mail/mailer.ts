@@ -3,10 +3,13 @@ import { Injectable, Logger } from '@nestjs/common';
 export interface MailMessage {
   to: string;
   subject: string;
+  /** Plain-text version. Always sent, for mail apps that block HTML. */
   text: string;
+  /** HTML version with the button. Optional. */
+  html?: string;
 }
 
-/** Port for sending e-mail. The MVP uses the console adapter; an SMTP adapter can replace it. */
+/** Port for sending e-mail. MAIL_TRANSPORT picks the adapter (see mail.providers.ts). */
 export interface Mailer {
   send(message: MailMessage): Promise<void>;
 }

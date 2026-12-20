@@ -14,6 +14,7 @@ import type { AuthUser } from '../authorization/decorators.js';
 import { maskIin } from '../domain/iin.js';
 import { findRoleConflict, type Role } from '../domain/roles.js';
 import { MAILER, type Mailer } from '../mail/mailer.js';
+import { inviteEmail } from '../mail/templates.js';
 import type {
   BlockUserDto,
   CreateStaffUserDto,
@@ -83,11 +84,13 @@ export class UsersService {
       actor.id,
     );
     const token = await this.userTokens.issue(user.id, 'invite');
-    await this.mailer.send({
-      to: user.email,
-      subject: 'You were invited to CyberHunt KZ',
-      text: `Open this link to set your password (valid for 72 hours):\n${this.config.APP_URL}/accept-invite?token=${token}`,
-    });
+    await this.mailer.send(
+      inviteEmail({
+        to: user.email,
+        fullName: user.fullName,
+        link: `${this.config.APP_URL}/accept-invite?token=${token}`,
+      }),
+    );
     this.events.record({
       type: 'user.invited',
       actorId: actor.id,

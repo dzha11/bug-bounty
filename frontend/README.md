@@ -21,8 +21,8 @@ npm run api:types  # regenerate src/lib/api/schema.d.ts from the running backend
 | `/login` | Two-step sign-in: password, then TOTP or a recovery code. On the first sign-in: QR code setup and 10 recovery codes (FR-02) |
 | `/me` | Profile, roles and permissions of the signed-in user |
 
-In local development the backend writes e-mails to its log, so copy the confirmation and
-invitation links from there.
+In local development every e-mail (confirmation link, staff invitation) lands in Mailpit, a
+local inbox at http://localhost:8025 that starts with `docker compose up`.
 
 ## Session handling
 

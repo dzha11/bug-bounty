@@ -8,7 +8,7 @@ import { TokenService } from './auth/token.service.js';
 import { TotpService } from './auth/totp.service.js';
 import { UserTokensService } from './auth/user-tokens.service.js';
 import { AccessGuard } from './authorization/access.guard.js';
-import { ConsoleMailer, MAILER } from './mail/mailer.js';
+import { mailerProvider } from './mail/mail.providers.js';
 import {
   breachedPasswordCheckerProvider,
   LocalBreachedPasswordChecker,
@@ -35,7 +35,7 @@ import { UsersService } from './users/users.service.js';
     LocalBreachedPasswordChecker,
     breachedPasswordCheckerProvider,
     SecurityEvents,
-    { provide: MAILER, useClass: ConsoleMailer },
+    mailerProvider,
     // Runs after the global rate limiter (registered in AppModule) on every request.
     { provide: APP_GUARD, useClass: AccessGuard },
   ],

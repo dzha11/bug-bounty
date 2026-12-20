@@ -31,6 +31,22 @@ For local development, copy `../.env.example` to `../.env`. Required:
 Optional: `APP_URL`, `CORS_ORIGIN`, `PASSWORD_BREACH_CHECK` (`local` or `hibp`),
 `COOKIE_SECURE`, `SWAGGER_ENABLED`, `AUTH_RATE_LIMIT_PER_MINUTE`, `RATE_LIMIT_PER_MINUTE`, token lifetimes.
 
+### E-mail
+
+`src/identity/mail` sends the confirmation and invitation e-mails (HTML with a button, plus a
+plain-text part). `MAIL_TRANSPORT` picks how:
+
+| Value | What happens |
+|---|---|
+| `console` (default) | the e-mail is written to the log. Unit and e2e tests use an in-memory mailer |
+| `smtp` | sent through `SMTP_HOST`:`SMTP_PORT` (`SMTP_SECURE`, `SMTP_USER`, `SMTP_PASSWORD`), from `MAIL_FROM` |
+
+Docker Compose sends everything to **Mailpit**, a local inbox at http://localhost:8025, so no
+real address or mail account is needed. To reach real inboxes, set the `SMTP_*` values in `.env`
+(see the Gmail example in `.env.example`). A sender on your own domain, such as
+`noreply@cyberhunt.kz`, also needs SPF and DKIM records for that domain, or mail lands in spam.
+A failed send is logged and doesn't fail the request: the user can ask for a new link.
+
 ## Database
 
 Drizzle ORM, schema in `src/database/schema/`, SQL migrations in `drizzle/`.
