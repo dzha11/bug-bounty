@@ -53,6 +53,15 @@ const envSchema = z.object({
   /** local = offline list of common passwords; hibp = Have I Been Pwned range API with local fallback. */
   PASSWORD_BREACH_CHECK: z.enum(['local', 'hibp']).default('local'),
 
+  /**
+   * Express "trust proxy": how many reverse proxies (nginx, a load balancer) sit in front of
+   * the API. With 0 the client IP is the TCP peer. Behind a proxy that would be the proxy's IP
+   * for every user, so all users would share one rate limit and the audit log would show the
+   * wrong IP. Set it to the number of proxies you run, never more: a higher value lets clients
+   * fake their IP with an X-Forwarded-For header.
+   */
+  TRUST_PROXY_HOPS: z.coerce.number().int().min(0).max(5).default(0),
+
   /** Requests per minute per IP on login, registration and other sensitive auth endpoints. */
   AUTH_RATE_LIMIT_PER_MINUTE: z.coerce.number().int().positive().default(10),
   /** Requests per minute per IP on all other endpoints. */
@@ -84,6 +93,37 @@ export type Env = Omit<
   SWAGGER_ENABLED: boolean;
 };
 
+/**
+ * Secrets that are published in this repository (.env.example, the test setup). They are fine
+ * for a laptop, but anyone can sign tokens with them, so production refuses to start with them.
+ */
+export const PUBLISHED_SECRETS: ReadonlySet<string> = new Set([
+  'dev-only-jwt-secret-change-me-0123456789abcdef',
+  'ZGV2LW9ubHkta2V5LWNoYW5nZS1tZS0wMTIzNDU2Nzg=',
+  'test-only-jwt-secret-that-is-long-enough-1234567890',
+  Buffer.alloc(32, 7).toString('base64'),
+]);
+
+function productionProblems(config: Env): string[] {
+  if (config.NODE_ENV !== 'production') return [];
+  const problems: string[] = [];
+  if (PUBLISHED_SECRETS.has(config.JWT_SECRET))
+    problems.push('  JWT_SECRET: uses the example value, generate your own');
+  if (PUBLISHED_SECRETS.has(config.DATA_ENCRYPTION_KEY))
+    problems.push(
+      '  DATA_ENCRYPTION_KEY: uses the example value, generate your own',
+    );
+  return problems;
+}
+
+/**
+ * The local Docker stack runs with NODE_ENV=production and the example secrets from
+ * .env.example. ALLOW_EXAMPLE_SECRETS=true lets it start; never set it on a real server.
+ */
+function allowExampleSecrets(source: NodeJS.ProcessEnv): boolean {
+  return source.ALLOW_EXAMPLE_SECRETS === 'true';
+}
+
 let cached: Env | undefined;
 
 export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
@@ -94,13 +134,22 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
       .join('\n');
     throw new Error(`Invalid environment configuration:\n${problems}`);
   }
-  return {
+  const config: Env = {
     ...parsed.data,
     COOKIE_SECURE:
       parsed.data.COOKIE_SECURE ?? parsed.data.NODE_ENV === 'production',
     SWAGGER_ENABLED:
       parsed.data.SWAGGER_ENABLED ?? parsed.data.NODE_ENV !== 'production',
   };
+  const problems = allowExampleSecrets(source)
+    ? []
+    : productionProblems(config);
+  if (problems.length > 0) {
+    throw new Error(
+      `Invalid environment configuration:\n${problems.join('\n')}`,
+    );
+  }
+  return config;
 }
 
 /** Validated environment, parsed once per process. */

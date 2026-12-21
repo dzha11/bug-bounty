@@ -31,6 +31,8 @@ export function configureApp(app: INestApplication): void {
     .getHttpAdapter()
     .getInstance();
   express.disable('x-powered-by');
+  // Client IP for the rate limit and the audit log (see TRUST_PROXY_HOPS in env.ts).
+  express.set('trust proxy', config.TRUST_PROXY_HOPS);
   app.enableShutdownHooks();
   setupOpenApi(app);
 }

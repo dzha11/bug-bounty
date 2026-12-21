@@ -43,7 +43,23 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npx tsc --noEmit
-      - run: npm test
+      # Unit tests with coverage. Fails if domain / scoring code is below 70 % (NFR-11).
+      - run: npm run test:cov
+      - name: Coverage summary
+        if: always()
+        run: |
+          node -e "
+            const t = require('./coverage/coverage-summary.json').total;
+            const row = (k) => '| ' + k + ' | ' + t[k].pct + ' % | ' + t[k].covered + ' / ' + t[k].total + ' |';
+            console.log(['### Backend unit test coverage', '', '| | % | covered |', '|---|---|---|',
+              ...['statements', 'branches', 'functions', 'lines'].map(row)].join('\n'));
+          " >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: backend-coverage
+          path: backend/coverage/
+          retention-days: 14
       - run: npm run test:e2e
       - run: npm run build
 
@@ -63,6 +79,18 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run build
+
+  secrets:
+    name: Secret scan (gitleaks)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # scan the whole history, not only the last commit
+      # Uses .gitleaks.toml. No licence key is needed for a repository on a personal account.
+      - uses: gitleaks/gitleaks-action@v3
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
   audit:
     name: Dependency audit
@@ -87,6 +115,30 @@ jobs:
       - run: docker compose up -d --build --wait
       - run: curl -fsS http://localhost:3001/api/health
       - run: curl -fsS http://localhost:3000 > /dev/null
+      # The API must connect as the least-privilege user, not as the database owner (NFR-03 AC3).
+      - name: API database user can't change the schema
+        run: |
+          docker compose exec -T db psql -U cyberhunt_app -d cyberhunt -c "select count(*) from users"
+          if docker compose exec -T db psql -U cyberhunt_app -d cyberhunt -c "create table should_fail(i int)"; then
+            echo "cyberhunt_app was able to create a table" && exit 1
+          fi
+      # Image scan: fixable CRITICAL / HIGH vulnerabilities in the OS packages or npm packages
+      # of the images fail the build.
+      - name: Trivy scan (backend image)
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: cyberhunt-backend:local
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: '1'
+      - name: Trivy scan (frontend image)
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: cyberhunt-frontend:local
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: '1'
+          skip-setup-trivy: true
       - if: always()
         run: docker compose logs
       - if: always()
