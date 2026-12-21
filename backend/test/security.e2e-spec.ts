@@ -23,6 +23,15 @@ describe('NFR-05 abuse protection', () => {
     await t.http().post('/api/auth/login').send(body).expect(429);
   });
 
+  it('a fake X-Forwarded-For header does not reset the rate limit (TRUST_PROXY_HOPS=0)', async () => {
+    await t
+      .http()
+      .post('/api/auth/login')
+      .set('X-Forwarded-For', '203.0.113.77')
+      .send({ email: 'nobody@cyberhunt.test', password: 'whatever-password' })
+      .expect(429);
+  });
+
   it('AC2: security headers are present', async () => {
     const res = await t.http().get('/api/health').expect(200);
     expect(res.headers['x-content-type-options']).toBe('nosniff');

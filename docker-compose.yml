@@ -8,9 +8,13 @@ services:
       POSTGRES_USER: ${POSTGRES_USER:-cyberhunt}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
       POSTGRES_DB: ${POSTGRES_DB:-cyberhunt}
+      # The API's own database user, with row access only (docker/20-app-user.sh).
+      APP_DB_USER: ${APP_DB_USER:-cyberhunt_app}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?set APP_DB_PASSWORD in .env}
     volumes:
       - pgdata:/var/lib/postgresql/data
       - ./docker/init-test-db.sql:/docker-entrypoint-initdb.d/10-test-db.sql:ro
+      - ./docker/20-app-user.sh:/docker-entrypoint-initdb.d/20-app-user.sh:ro
     ports:
       - "5433:5432" # 5433 on your Mac, so it does not clash with a local PostgreSQL
     healthcheck:
@@ -29,13 +33,16 @@ services:
 
   backend:
     build: ./backend
+    image: cyberhunt-backend:local # fixed name, so CI can scan the image (Trivy)
     depends_on:
       db:
         condition: service_healthy
       mailpit:
         condition: service_started
     environment:
-      DATABASE_URL: postgresql://${POSTGRES_USER:-cyberhunt}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-cyberhunt}
+      # The API connects as the least-privilege user; only the migrations run as the owner.
+      DATABASE_URL: postgresql://${APP_DB_USER:-cyberhunt_app}:${APP_DB_PASSWORD}@db:5432/${POSTGRES_DB:-cyberhunt}
+      MIGRATION_DATABASE_URL: postgresql://${POSTGRES_USER:-cyberhunt}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-cyberhunt}
       PORT: 3001
       CORS_ORIGIN: http://localhost:3000
       APP_URL: http://localhost:3000
@@ -52,12 +59,18 @@ services:
       SMTP_PASSWORD: ${SMTP_PASSWORD:-}
       # The local stack runs on plain http://localhost. Use HTTPS and remove this in production.
       COOKIE_SECURE: "false"
+      # The image runs with NODE_ENV=production, which refuses the example secrets from
+      # .env.example. This lets the local stack start with them. Never set it on a real server.
+      ALLOW_EXAMPLE_SECRETS: ${ALLOW_EXAMPLE_SECRETS:-false}
+      # Number of reverse proxies in front of the API (0 on the local stack). See env.ts.
+      TRUST_PROXY_HOPS: ${TRUST_PROXY_HOPS:-0}
       SWAGGER_ENABLED: "true"
     ports:
       - "3001:3001"
     restart: unless-stopped
 
   frontend:
+    image: cyberhunt-frontend:local
     build:
       context: ./frontend
       args:

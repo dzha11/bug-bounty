@@ -1,0 +1,16 @@
+# Secret scanning (NFR-02 AC3). Gitleaks reads this file automatically, locally and in CI.
+# Keep the default rules and allow only these exact values. They are published on purpose:
+# example values for a laptop (production refuses them, see backend/src/config/env.ts)
+# and fake passwords in tests and docs. Never allow-list a whole file or folder.
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Published example and test values, not real secrets"
+regexTarget = "secret"
+regexes = [
+  '''^ZGV2LW9ubHkta2V5LWNoYW5nZS1tZS0wMTIzNDU2Nzg=$''', # .env.example DATA_ENCRYPTION_KEY
+  '''^qwerty123456$''',                                  # weak password in an e2e test
+  '''^abc123def456$''',                                  # example in the old backend README
+]

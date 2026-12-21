@@ -29,7 +29,13 @@ For local development, copy `../.env.example` to `../.env`. Required:
 | `DATA_ENCRYPTION_KEY` | 32 bytes, base64, encrypts TOTP secrets (`openssl rand -base64 32`) |
 
 Optional: `APP_URL`, `CORS_ORIGIN`, `PASSWORD_BREACH_CHECK` (`local` or `hibp`),
-`COOKIE_SECURE`, `SWAGGER_ENABLED`, `AUTH_RATE_LIMIT_PER_MINUTE`, `RATE_LIMIT_PER_MINUTE`, token lifetimes.
+`COOKIE_SECURE`, `SWAGGER_ENABLED`, `AUTH_RATE_LIMIT_PER_MINUTE`, `RATE_LIMIT_PER_MINUTE`, token lifetimes,
+`TRUST_PROXY_HOPS` (number of reverse proxies in front of the API, default 0),
+`MIGRATION_DATABASE_URL` (owner connection for `migrate.js`, defaults to `DATABASE_URL`).
+
+With `NODE_ENV=production` the API refuses to start with the example `JWT_SECRET` or
+`DATA_ENCRYPTION_KEY` from `.env.example`. The local Docker stack sets `ALLOW_EXAMPLE_SECRETS=true`
+to allow them; never set it on a real server.
 
 ### E-mail
 
@@ -57,6 +63,13 @@ npm run db:migrate                         # applies migrations to DATABASE_URL
 ```
 
 The Docker container applies pending migrations on start.
+
+**Two database users (least privilege).** Migrations run as the owner (`POSTGRES_USER`,
+`MIGRATION_DATABASE_URL`). The API connects as `cyberhunt_app` (`APP_DB_USER`), which can read
+and write rows but can't create, change or drop tables (`docker/20-app-user.sh`). Later
+migrations can take rights away for single tables, e.g. `UPDATE` and `DELETE` on the audit log.
+The script runs only when the database volume is first created: after pulling this change, run
+`docker compose down -v` once.
 
 E2E tests reset and migrate the database `cyberhunt_test` (the name must end in `_test`).
 With `docker compose up -d db` it is created automatically, and the tests use

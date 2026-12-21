@@ -17,9 +17,12 @@ export async function runMigrations(databaseUrl: string): Promise<void> {
 }
 
 // Run directly: node dist/database/migrate.js (Docker) or npm run db:migrate (dev).
+// Migrations change the schema, so they run as the database owner (MIGRATION_DATABASE_URL).
+// The API itself connects as a user that can only read and write rows (DATABASE_URL).
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const url = process.env.DATABASE_URL;
-  if (!url) throw new Error('DATABASE_URL is not set');
+  const url = process.env.MIGRATION_DATABASE_URL ?? process.env.DATABASE_URL;
+  if (!url)
+    throw new Error('MIGRATION_DATABASE_URL or DATABASE_URL is not set');
   await runMigrations(url);
   console.log('Database migrations applied.');
 }
