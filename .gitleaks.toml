@@ -6,7 +6,7 @@
 [extend]
 useDefault = true
 
-[[allowlists]]
+[allowlist]
 description = "Published example and test values, not real secrets"
 regexTarget = "secret"
 regexes = [
