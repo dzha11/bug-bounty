@@ -41,8 +41,9 @@ function guardWith(user: object | null) {
   const users = {
     findById: async () => user as UserWithRoles | null,
   } as unknown as UsersRepository;
-  const events = new SecurityEvents();
-  events.record = () => {};
+  const events = {
+    record: async () => {},
+  } as unknown as SecurityEvents;
   return new AccessGuard(new Reflector(), tokens, users, events);
 }
 

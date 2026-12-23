@@ -122,6 +122,13 @@ jobs:
           if docker compose exec -T db psql -U cyberhunt_app -d cyberhunt -c "create table should_fail(i int)"; then
             echo "cyberhunt_app was able to create a table" && exit 1
           fi
+      # NFR-03 AC3: the API's user can add audit records but never change or delete them.
+      - name: API database user can't change the audit log
+        run: |
+          rights=$(docker compose exec -T db psql -U cyberhunt_app -d cyberhunt -tAc \
+            "select has_table_privilege('audit_log','INSERT')::text || ',' || has_table_privilege('audit_log','UPDATE')::text || ',' || has_table_privilege('audit_log','DELETE')::text || ',' || has_table_privilege('audit_log','TRUNCATE')::text")
+          echo "INSERT,UPDATE,DELETE,TRUNCATE = $rights"
+          test "$rights" = "true,false,false,false"
       # Image scan: fixable CRITICAL / HIGH vulnerabilities in the OS packages or npm packages
       # of the images fail the build.
       - name: Trivy scan (backend image)

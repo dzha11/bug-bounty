@@ -53,6 +53,18 @@ real address or mail account is needed. To reach real inboxes, set the `SMTP_*` 
 `noreply@cyberhunt.kz`, also needs SPF and DKIM records for that domain, or mail lands in spam.
 A failed send is logged and doesn't fail the request: the user can ask for a new link.
 
+## Audit log
+
+`src/audit` writes the hash-chained, append-only audit log (FR-29, NFR-03, ADR 0004). Record an
+event with `AuditLog.append({ action, actorId, subjectType, subjectId, ip, details })`, and pass
+the transaction as the second argument when the event belongs to a database change.
+
+- `GET /api/audit`: events newest first, filters `action`, `actorId`, `subjectId`, cursor `before`
+- `GET /api/audit/verify`: recomputes the SHA-256 chain and names the first broken record
+
+The database rejects UPDATE, DELETE and TRUNCATE on `audit_log` (trigger), and the API's
+database user has no such rights.
+
 ## Database
 
 Drizzle ORM, schema in `src/database/schema/`, SQL migrations in `drizzle/`.

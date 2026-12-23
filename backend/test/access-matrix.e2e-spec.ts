@@ -40,6 +40,8 @@ const MATRIX: Record<string, Allowed> = {
   'PUT /api/users/:id/roles': ['admin'],
   'POST /api/users/:id/block': ['admin'],
   'POST /api/users/:id/unblock': ['admin'],
+  'GET /api/audit': ['admin'],
+  'GET /api/audit/verify': ['admin'],
 };
 
 interface Route {

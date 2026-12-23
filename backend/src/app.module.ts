@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { AuditModule } from './audit/audit.module.js';
 import { ConfigModule } from './config/config.module.js';
 import { env } from './config/env.js';
 import { DatabaseModule } from './database/database.module.js';
@@ -11,6 +12,7 @@ import { IdentityModule } from './identity/identity.module.js';
   imports: [
     ConfigModule,
     DatabaseModule,
+    AuditModule,
     // NFR-05: rate limit per IP. Auth endpoints have a stricter limit (see AuthController).
     ThrottlerModule.forRoot([
       {

@@ -91,7 +91,7 @@ export class UsersService {
         link: `${this.config.APP_URL}/accept-invite?token=${token}`,
       }),
     );
-    this.events.record({
+    await this.events.record({
       type: 'user.invited',
       actorId: actor.id,
       subjectId: user.id,
@@ -108,7 +108,7 @@ export class UsersService {
     const roles = unique(requested);
     assertNoConflict(roles);
     await this.users.replaceRoles(id, roles, actor.id);
-    this.events.record({
+    await this.events.record({
       type: 'user.roles_changed',
       actorId: actor.id,
       subjectId: id,
@@ -129,7 +129,7 @@ export class UsersService {
       blockedAt: new Date(),
     });
     await this.tokens.revokeAllForUser(id);
-    this.events.record({
+    await this.events.record({
       type: 'user.blocked',
       actorId: actor.id,
       subjectId: id,
@@ -154,7 +154,7 @@ export class UsersService {
       failedLoginCount: 0,
       lockedUntil: null,
     });
-    this.events.record({
+    await this.events.record({
       type: 'user.unblocked',
       actorId: actor.id,
       subjectId: id,
