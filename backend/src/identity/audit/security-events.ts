@@ -1,4 +1,5 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
+import { AuditLog } from '../../audit/audit-log.service.js';
 
 export type SecurityEventType =
   | 'user.registered'
@@ -27,15 +28,24 @@ export interface SecurityEvent {
 }
 
 /**
- * Records security events (FR-29: login and every decision is logged).
- * For now this writes structured JSON log lines. Task T18 replaces this class with the
- * hash-chained, append-only audit log, without changes to the callers.
+ * Records security events of the identity module (FR-29: logins and every account decision)
+ * in the hash-chained audit log (src/audit). The subject of these events is always a user.
+ *
+ * The write is awaited: if the audit log can't be written, the request fails instead of
+ * going ahead unrecorded.
  */
 @Injectable()
 export class SecurityEvents {
-  private readonly logger = new Logger('SecurityEvent');
+  constructor(private readonly audit: AuditLog) {}
 
-  record(event: SecurityEvent): void {
-    this.logger.log(JSON.stringify({ at: new Date().toISOString(), ...event }));
+  async record(event: SecurityEvent): Promise<void> {
+    await this.audit.append({
+      action: event.type,
+      actorId: event.actorId ?? null,
+      subjectType: event.subjectId ? 'user' : null,
+      subjectId: event.subjectId ?? null,
+      ip: event.ip ?? null,
+      details: event.details ?? null,
+    });
   }
 }

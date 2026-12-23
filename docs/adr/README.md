@@ -7,3 +7,4 @@ Each important decision gets one file: `NNNN-short-title.md`, using the template
 | [0001](0001-modular-monolith.md) | Modular monolith instead of microservices | Accepted |
 | [0002](0002-drizzle-orm.md) | Drizzle ORM and SQL migrations for PostgreSQL | Accepted |
 | [0003](0003-authentication-and-authorization.md) | Authentication with mandatory TOTP and permission-based access control | Accepted |
+| [0004](0004-hash-chained-audit-log.md) | Hash-chained, append-only audit log in PostgreSQL | Accepted |

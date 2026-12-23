@@ -58,7 +58,7 @@ export class AccessGuard implements CanActivate {
       required.length === 0 ||
       !hasAllPermissions(user.roles, required)
     ) {
-      this.events.record({
+      await this.events.record({
         type: 'access.denied',
         actorId: user.id,
         ip: request.ip,

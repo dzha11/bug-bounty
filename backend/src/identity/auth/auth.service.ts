@@ -107,7 +107,7 @@ export class AuthService {
       }
       throw err;
     }
-    this.events.record({
+    await this.events.record({
       type: 'user.registered',
       subjectId: user.id,
       ip: client.ip,
@@ -128,7 +128,10 @@ export class AuthService {
         status: 'active',
         emailVerifiedAt: new Date(),
       });
-      this.events.record({ type: 'user.email_verified', subjectId: user.id });
+      await this.events.record({
+        type: 'user.email_verified',
+        subjectId: user.id,
+      });
     }
   }
 
@@ -155,7 +158,10 @@ export class AuthService {
       status: 'active',
       emailVerifiedAt: new Date(),
     });
-    this.events.record({ type: 'user.invite_accepted', subjectId: user.id });
+    await this.events.record({
+      type: 'user.invite_accepted',
+      subjectId: user.id,
+    });
   }
 
   // ---------- login, step 1: password ----------
@@ -174,7 +180,7 @@ export class AuthService {
     if (!user || !passwordOk) {
       if (user) await this.failAttempt(user, client, 'password');
       else
-        this.events.record({
+        await this.events.record({
           type: 'auth.login_failed',
           ip: client.ip,
           details: { reason: 'unknown_email' },
@@ -189,7 +195,7 @@ export class AuthService {
         passwordHash: await this.hasher.hash(dto.password),
       });
     }
-    this.events.record({
+    await this.events.record({
       type: 'auth.login_password_ok',
       subjectId: user.id,
       ip: client.ip,
@@ -242,7 +248,7 @@ export class AuthService {
         .values(hashes.map((codeHash) => ({ userId: user.id, codeHash })));
     });
     await this.users.update(user.id, { totpEnabledAt: new Date() });
-    this.events.record({
+    await this.events.record({
       type: 'auth.totp_enabled',
       subjectId: user.id,
       ip: client.ip,
@@ -281,7 +287,7 @@ export class AuthService {
         await this.failAttempt(user, client, 'recovery_code');
         throw new UnauthorizedException(INVALID_CODE);
       }
-      this.events.record({
+      await this.events.record({
         type: 'auth.recovery_code_used',
         subjectId: user.id,
         ip: client.ip,
@@ -300,7 +306,7 @@ export class AuthService {
     const result = await this.tokens.rotateRefreshToken(refreshToken, client);
     if (!result.ok) {
       if (result.reason === 'reused') {
-        this.events.record({
+        await this.events.record({
           type: 'auth.refresh_reuse_detected',
           subjectId: result.userId,
           ip: client.ip,
@@ -329,7 +335,7 @@ export class AuthService {
     if (!refreshToken) return;
     const userId = await this.tokens.revokeFamilyOf(refreshToken);
     if (userId)
-      this.events.record({
+      await this.events.record({
         type: 'auth.logout',
         subjectId: userId,
         ip: client.ip,
@@ -393,7 +399,7 @@ export class AuthService {
   ): Promise<Session> {
     await this.users.resetFailedLogins(user.id);
     const refresh = await this.tokens.issueRefreshToken(user.id, client);
-    this.events.record({
+    await this.events.record({
       type: 'auth.login_succeeded',
       subjectId: user.id,
       ip: client.ip,
@@ -417,14 +423,14 @@ export class AuthService {
       MAX_FAILED_LOGINS,
       LOCK_MINUTES,
     );
-    this.events.record({
+    await this.events.record({
       type: 'auth.login_failed',
       subjectId: user.id,
       ip: client.ip,
       details: { factor },
     });
     if (locked) {
-      this.events.record({
+      await this.events.record({
         type: 'auth.account_locked',
         subjectId: user.id,
         ip: client.ip,
